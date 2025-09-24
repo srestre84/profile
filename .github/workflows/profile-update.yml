@@ -1,0 +1,28 @@
+name: Profile Update Check
+
+on:
+  schedule:
+    # Runs every day at 12:00 UTC
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+
+jobs:
+  check-updates:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Update README with latest activity
+      run: |
+        echo "🚀 Profile last updated: $(date)" >> README.md
+        echo "✅ Automated profile check completed successfully"
+        
+    - name: Commit changes
+      run: |
+        git config --local user.email "action@github.com"
+        git config --local user.name "GitHub Action"
+        git add README.md
+        git diff --staged --quiet || git commit -m "🔄 Auto-update profile timestamp [skip ci]"
+        git push
